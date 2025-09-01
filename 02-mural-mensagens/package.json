@@ -1,0 +1,15 @@
+{
+  "name": "mural-mensagens",
+  "version": "1.0.0",
+  "description": "Mural de mensagens com Redis Streams (XADD/XREAD)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "redis": "^4.6.13",
+    "body-parser": "^1.20.2",
+    "path": "^0.12.7"
+  }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Enviar Mensagem</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="container">
+    <input type="text" id="apelido" placeholder="Digite seu apelido" />
+    <textarea id="mensagem" rows="5" placeholder="Digite sua mensagem"></textarea>
+    <button onclick="enviarMensagem()">Enviar Mensagem</button>
+  </div>
+  <script>
+    async function enviarMensagem() {
+      const apelido = document.getElementById('apelido').value.trim();
+      const mensagem = document.getElementById('mensagem').value.trim();
+      const res = await fetch('/mensagem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apelido, mensagem })
+      });
+      const data = await res.json();
+      alert(data.status || data.error);
+      document.getElementById('mensagem').value='';
+    }
+  </script>
+</body>
+</html>

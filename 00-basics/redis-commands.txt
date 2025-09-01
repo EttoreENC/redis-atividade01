@@ -1,0 +1,65 @@
+# Básico de chaves
+SET msg alo
+GET msg
+DEL msg
+KEYS *
+
+# Demonstração de perda de dados (memória > disco)
+# 1) Start server não-gracioso e set chave
+redis-server --protected-mode no &
+redis-cli SET msg "Teste Persistência"
+# 2) kill -9 do processo e suba de novo, tente GET msg (pode perder)
+ps -ef | grep redis
+kill -9 <PID>
+redis-server --protected-mode no &
+redis-cli GET msg
+# 3) Agora shutdown correto para snapshot RDB
+redis-cli SET msg "Mensagem salva"
+redis-cli shutdown   # verá "DB saved on disk"
+redis-server --protected-mode no &
+redis-cli GET msg
+
+# EXPIRE
+SET MENSAGEM Oi
+EXPIRE MENSAGEM 10
+TTL MENSAGEM
+GET MENSAGEM
+
+# Listas
+RPUSH fila A B C
+LRANGE fila 0 -1
+LPOP fila
+RPOP fila
+LINDEX fila 0
+LTRIM fila 0 0
+RPOPLPUSH fila fila2
+
+# Sets (assentos em voo)
+SADD RDIS888 1A 1B 2A
+SISMEMBER RDIS888 1A
+SREM RDIS888 1B
+SMEMBERS RDIS888
+# Voo 2
+SADD RDIS999 2A 3C 1A
+SINTER RDIS888 RDIS999         # comuns
+SDIFF RDIS888 RDIS999          # distintos de 888
+SUNION RDIS888 RDIS999         # união
+SDIFFSTORE RDI000 RDIS888 RDIS999  # transfere distintos para RDI000
+
+# Hash (dados aluno)
+HSET aluno:123 nome "Ana" turma "SI-2025" semestre 3
+HGETALL aluno:123
+HINCRBY aluno:123 semestre 1
+
+# ZSET (placar)
+ZADD jogo:1 0 timeA 0 timeB
+ZINCRBY jogo:1 1 timeA
+ZREVRANGE jogo:1 0 -1 WITHSCORES
+
+# Streams
+XADD eventos * tipo click
+XREAD BLOCK 0 STREAMS eventos $
+
+# Geo
+GEOADD bikes:rentable -122.27652 37.805186 station:1
+GEOSEARCH bikes:rentable FROMLONLAT -122.2612767 37.7936847 BYRADIUS 5 km WITHDIST
